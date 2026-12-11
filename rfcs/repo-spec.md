@@ -1,12 +1,10 @@
 # RFC: Repository Spec Resolver
 
-Every command that takes a repository resolves it to a `<owner>/<repo>` spec first. This RFC defines how that spec is found, so `clone`, `fork`, `composition`, `cd`, `edit`, and `open` behave the same way.
+The repository spec resolver extracts `<owner>/<repo>` from an argument. Commands that work with local directories also accept search queries.
 
 ## Motivation
 
-Users rarely type a clean `<owner>/<repo>`. They copy whatever is in front of them: a pull request link, a file link, an SSH remote, a URL without `https://`, or a whole sentence from a chat message. Today these inputs are rejected, and users have to trim them by hand.
-
-The resolver should find the repository in these inputs and treat it as a spec.
+The resolver lets users paste a pull request link, a file link, an SSH remote, a URL without `https://`, or a whole sentence from a chat message.
 
 ## Accepted Forms
 
@@ -76,7 +74,7 @@ Owner and repo names are validated with GitHub's rules: the owner is alphanumeri
 
 ### `clone`, `fork`, `composition`
 
-These commands need a remote repository, so the resolved spec is the target. No extra message is printed for the resolution, because the existing success and failure messages already include `<owner>/<repo>`.
+These commands use the resolved spec as the source repository. A bare name such as `vite` has no owner, so `mo clone vite` fails even if the user is signed in to GitHub. Standalone `mo fork` and `mo fork .` handle the [current managed repository](./fork.md) separately.
 
 If no spec is found, the command fails with the current error:
 
@@ -92,6 +90,6 @@ These commands accept search queries too, and `<owner>/<repo>` prefix search (`m
 2. If the whole input is an exact spec or a GitHub URL, and `<root>/<owner>/<repo>` exists, use it.
 3. Search local repositories and owners with the raw input, as before.
 4. If the search has no match, resolve a spec from the text with the rules above. If `<root>/<owner>/<repo>` exists, use it.
-5. Otherwise, the command fails as before.
+5. If nothing matches, open the [prefilled selector](./cd.md#fallback-to-selector) when both stdin and stdout are terminals. Otherwise, report that no directory matched.
 
-It means that `mo cd https://github.com/vuejs/core/pull/123` jumps to `<root>/vuejs/core`. It doesn't mean that `mo cd vue/co` is treated as the literal repo `vue/co`, because the local search runs before free-text resolution.
+A bare name such as `vite` searches local repository names. When several repositories have that exact name, mo sorts them by owner and selects the first. If both `me/vite` and `vitejs/vite` are present, `mo cd vite` selects `me/vite`. Use `mo cd vitejs/vite` to select the other checkout explicitly.
