@@ -33,32 +33,10 @@ The fork command can be called without any arguments. In that case, it transform
 
 For example, `mo f -o liangmiQwQ -n mo liangmiQwQ/mo` should be failed, but `mo f liangmiQwQ/mo -o liangmiQwQ -n wa` should be allowed but with a prmopt (before other prmopt).
 
-### Details
+### Fork destination
 
-#### Repo location
+`--org <org>` (`-o`) sets the owner of the remote fork. Without it, mo asks whether to fork into an organization. Choosing yes prompts for the organization name. The default answer is no, which creates the fork under the authenticated GitHub account.
 
-The repo location should be the same as cloning.
+`--name <name>` (`-n`) sets the remote fork's name. Without it, mo prompts for a name and defaults to the source repository's name. Both options apply to the current invocation. There is no fork destination setting in `morc.json`.
 
-#### Forked repo path
-
-The repo created remotely could be controlled detailedly (the owner name and repo name).
-
-##### Control with options and config
-
-Two options `--org` (-o), `--name` (-n) could be used to specify the target org name and repo name. like `mo fork vitejs/vite -o liangmiQwQ -n vite`. And `https://github.com/liangmiQwQ/vite` should be available after the command. These two options are optional.
-
-##### Control with prompts
-
-We should prompt the user to choose the repo name and confirm the full fork path.
-
-The prompt should happens as soon as the user enters `mo fork` command, before cloning and forking operation.
-
-Two questions:
-
-1. Would you like to fork to an organization? (Default: N) (skip if `--org` option is provided)
-
-If yes, prompt the user to enter the organization name, and add `--org` option to `gh repo fork`. If no, skip this question.
-
-2. What is the repo name of the fork? (Skip if `--name` option is provided)
-
-Provide two default values: the same as the original repo name(default), `${originalOwnerName}-${repoName}`. But also allow users to enter any repo name themselves.
+For example, `mo fork vitejs/vite --org my-org --name vite-dev` creates `my-org/vite-dev` on GitHub and clones into `<root>/vitejs/vite`. The source repository is `upstream` and the fork is `origin`.

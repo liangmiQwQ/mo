@@ -75,7 +75,7 @@ cli
 cli
   .command('fork [repo]', 'Fork a GitHub repo or URL, or fork the current project in place')
   .alias('f')
-  .option('-o, --org <org>', 'GitHub org to fork into (overrides config)')
+  .option('-o, --org <org>', 'GitHub org to fork into')
   .option('-n, --name <name>', 'Name for the forked repository')
   .action(
     withConfig((config, repo?: string, options?: ForkOptions) =>
