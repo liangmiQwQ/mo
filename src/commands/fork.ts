@@ -9,6 +9,7 @@ import { error } from '../utils/error.ts'
 import { icons, startSpinner, stopSpinner, toTildePath } from '../utils/format.ts'
 import { pathExists } from '../utils/fs.ts'
 import { parseGitHubRepo } from '../utils/github.ts'
+import { requireGhApiUser } from '../utils/identity.ts'
 import { promptConfirm, promptText } from '../utils/prompt.ts'
 import { resolveCurrentRepo } from '../utils/repos.ts'
 
@@ -133,7 +134,7 @@ export async function runForkCommand(
     error(`Clone failed for ${parsed.owner}/${parsed.name}: ${details}`)
   }
 
-  const effectiveOrg = forkOrg ?? (await getGhAuthUser())
+  const effectiveOrg = forkOrg ?? (await requireGhApiUser())
   await configureRemotes(targetDir, parsed.owner, parsed.name, effectiveOrg, forkName)
   stopSpinner(spinner)
 
@@ -193,7 +194,7 @@ async function runForkInPlace(config: GlobalUserConfig, options: ForkOptions): P
     error(`Fork failed: ${result.stderr || `gh fork exited with code ${result.exitCode}`}`)
   }
 
-  const effectiveOrg = forkOrg ?? (await getGhAuthUser())
+  const effectiveOrg = forkOrg ?? (await requireGhApiUser())
   await configureRemotes(cwd, detected.owner, detected.name, effectiveOrg, forkName)
   stopSpinner(spinner)
   printRemotes(detected.owner, detected.name, effectiveOrg, forkName)
@@ -261,14 +262,6 @@ function buildGhForkArgs(
     args.push('--org', forkOrg)
   }
   return args
-}
-
-async function getGhAuthUser(): Promise<string> {
-  const result = await x('gh', ['api', 'user', '--jq', '.login'], { throwOnError: false })
-  if (result.exitCode !== 0) {
-    error('Failed to get GitHub authenticated user.')
-  }
-  return result.stdout.trim()
 }
 
 async function configureRemotes(
