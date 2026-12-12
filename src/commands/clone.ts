@@ -8,10 +8,15 @@ import type { GlobalUserConfig } from '../utils/config.ts'
 import { error as printError } from '../utils/error.ts'
 import { success, startSpinner, stopSpinner, toTildePath } from '../utils/format.ts'
 import { pathExists } from '../utils/fs.ts'
-import { parseRemoteGitHubRepo } from '../utils/github.ts'
+import { resolveCloneRepo } from '../utils/github.ts'
+import type { GitHubRepo } from '../utils/github.ts'
 
 export async function runCloneCommand(repo: string, config: GlobalUserConfig): Promise<void> {
-  const parsedRepo = await parseRemoteGitHubRepo(repo)
+  const parsed = await resolveCloneRepo(repo)
+  await cloneRepo(parsed, config)
+}
+
+export async function cloneRepo(parsedRepo: GitHubRepo, config: GlobalUserConfig): Promise<string> {
   const ownerDir = path.join(config.root, parsedRepo.owner)
   const targetDir = path.join(ownerDir, parsedRepo.name)
   const ownerExisted = await pathExists(ownerDir)
@@ -32,11 +37,12 @@ export async function runCloneCommand(repo: string, config: GlobalUserConfig): P
     stopSpinner(spinner)
     success(`Cloned ${pc.bold(`${parsedRepo.owner}/${parsedRepo.name}`)}`)
     console.log(`  ${pc.dim('→')} ${pc.cyan(toTildePath(targetDir))}`)
+    return targetDir
   } catch (error) {
     stopSpinner(spinner)
     await cleanupFailedClone(targetDir, ownerDir, ownerExisted)
     const details = error instanceof Error ? `: ${error.message}` : ''
-    printError(`Git clone failed for ${parsedRepo.owner}/${parsedRepo.name}${details}`)
+    return printError(`Git clone failed for ${parsedRepo.owner}/${parsedRepo.name}${details}`)
   }
 }
 

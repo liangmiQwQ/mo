@@ -17,12 +17,12 @@ export function parseGitHubRepo(input: string): GitHubRepo {
 }
 
 /**
- * Resolves a repository that has to be fetched from GitHub.
+ * Resolves the source repository for clone.
  *
  * Unlike `parseGitHubRepo`, a bare repository name is accepted and its owner comes from the
  * saved `gh` login, so `mo clone vite` means `<me>/vite`.
  */
-export async function parseRemoteGitHubRepo(input: string): Promise<GitHubRepo> {
+export async function resolveCloneRepo(input: string): Promise<GitHubRepo> {
   const repo = resolveGitHubRepo(input)
   if (repo) {
     return repo
@@ -131,7 +131,11 @@ function parseBareRepoName(input: string): string | null {
   }
 
   const token = trimmed.replace(trailingPunctuation, '').replace(/#\d+$/, '')
-  const name = token.endsWith('.git') ? token.slice(0, -4) : token
+  return normalizeRepoName(token)
+}
+
+function normalizeRepoName(rawName: string): string | null {
+  const name = rawName.endsWith('.git') ? rawName.slice(0, -4) : rawName
   return isValidRepoName(name) ? name : null
 }
 
@@ -145,9 +149,9 @@ function parseGitHubSpec(input: string): GitHubRepo | null {
 }
 
 function toGitHubRepo(owner: string, rawName: string): GitHubRepo | null {
-  const name = rawName.endsWith('.git') ? rawName.slice(0, -4) : rawName
+  const name = normalizeRepoName(rawName)
 
-  if (!isValidOwner(owner) || !isValidRepoName(name)) {
+  if (!isValidOwner(owner) || !name) {
     return null
   }
 

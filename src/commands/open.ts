@@ -6,14 +6,12 @@ import { ensureToolReady } from '../utils/commands.ts'
 import type { GlobalUserConfig } from '../utils/config.ts'
 import { error as printError } from '../utils/error.ts'
 import { withPathSelector } from '../utils/selector.ts'
+import type { PathTarget } from '../utils/selector.ts'
 import { runCompositionMainCommand } from './composition-main.ts'
 
 const githubUrl = 'https://github.com'
 
-export async function runOpenCommand(
-  target: string | undefined,
-  config: GlobalUserConfig
-): Promise<void> {
+export async function runOpenCommand(target: PathTarget, config: GlobalUserConfig): Promise<void> {
   try {
     const action = (selectedPath: string) => openGitHubPath(config.root, selectedPath)
 

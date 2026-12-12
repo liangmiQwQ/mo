@@ -16,12 +16,20 @@ import { searchOwnerGroupsByName, searchReposByName } from './search.ts'
 
 export type SelectorCompositionCommand = 'clone' | 'fork'
 
+// A composition already has the exact directory created by clone or fork.
+export type PathTarget = string | { path: string } | undefined
+
 export async function withPathSelector<T>(
   root: string,
-  target: string | undefined,
+  target: PathTarget,
   action: (targetPath: string) => T | Promise<T>,
   compositionAction: (command: SelectorCompositionCommand, repo: string) => T | Promise<T>
 ): Promise<T> {
+  if (typeof target === 'object') {
+    console.log(`${icons.success} ${pc.cyan(toTildePath(target.path))}`)
+    return action(target.path)
+  }
+
   const resolvedTarget = target?.trim()
 
   if (resolvedTarget) {

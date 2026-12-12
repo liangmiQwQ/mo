@@ -5,18 +5,19 @@ import { appendEditAction, buildDirectEditorEnv, hasShellIntegration } from '../
 import type { GlobalUserConfig } from '../utils/config.ts'
 import { error } from '../utils/error.ts'
 import { withPathSelector } from '../utils/selector.ts'
+import type { PathTarget } from '../utils/selector.ts'
 import { runCompositionMainCommand } from './composition-main.ts'
 
 const missingEditorMessage =
   'No editor configured. Set "editor" in config via `mo setup` or use `-e <editor>`.'
 
 export async function runEditCommand(
-  target: string | undefined,
+  target: PathTarget,
   config: GlobalUserConfig,
   options: { editor?: string } = {}
 ): Promise<void> {
   const editorCommand = options.editor ?? config.editor
-  const isCurrentProjectTarget = target?.trim() === '.'
+  const isCurrentProjectTarget = typeof target === 'string' && target.trim() === '.'
   if (!editorCommand && !isCurrentProjectTarget) {
     error(missingEditorMessage, 78)
   }

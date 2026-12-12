@@ -9,6 +9,7 @@ import { error } from '../utils/error.ts'
 import { icons, startSpinner, stopSpinner, toTildePath } from '../utils/format.ts'
 import { pathExists } from '../utils/fs.ts'
 import { parseGitHubRepo } from '../utils/github.ts'
+import type { GitHubRepo } from '../utils/github.ts'
 import { requireGhApiUser } from '../utils/identity.ts'
 import { promptConfirm, promptText } from '../utils/prompt.ts'
 import { resolveCurrentRepo } from '../utils/repos.ts'
@@ -40,8 +41,14 @@ export async function runForkCommand(
     return
   }
 
-  const parsed = parseGitHubRepo(repo)
+  await forkRepo(parseGitHubRepo(repo), config, options)
+}
 
+export async function forkRepo(
+  parsed: GitHubRepo,
+  config: GlobalUserConfig,
+  options: ForkOptions
+): Promise<string> {
   // Q1: Would you like to fork to an organization? (skip if --org provided)
   const forkOrg = await resolveForkOrg(options.org)
 
@@ -140,6 +147,7 @@ export async function runForkCommand(
 
   printRemotes(parsed.owner, parsed.name, effectiveOrg, forkName)
   console.log(`  ${pc.dim('→')} ${pc.cyan(toTildePath(targetDir))}`)
+  return targetDir
 }
 
 async function runForkInPlace(config: GlobalUserConfig, options: ForkOptions): Promise<void> {

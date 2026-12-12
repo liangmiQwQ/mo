@@ -2,7 +2,7 @@ import type { GlobalUserConfig } from '../utils/config.ts'
 import { error } from '../utils/error.ts'
 import { runCdCommand } from './cd.ts'
 import { parseCompositionMainCommand, runCompositionMainCommand } from './composition-main.ts'
-import type { CompositionOptions } from './composition-main.ts'
+import type { CompositionOptions, CompositionTarget } from './composition-main.ts'
 import { runEditCommand } from './edit.ts'
 import { runOpenCommand } from './open.ts'
 
@@ -23,7 +23,7 @@ export async function runCompositionCommand(
   const target = await runCompositionMainCommand(parsedMainCommand, repo, config, options)
 
   for (const subCommand of parsedSubCommands) {
-    await runCompositionSubCommand(subCommand, target.spec, config)
+    await runCompositionSubCommand(subCommand, target, config)
   }
 }
 
@@ -50,7 +50,7 @@ function parseSubCommands(input: string): CompositionSubCommand[] {
 
 async function runCompositionSubCommand(
   command: CompositionSubCommand,
-  target: string,
+  target: CompositionTarget,
   config: GlobalUserConfig
 ): Promise<void> {
   if (command === 'cd') {
