@@ -1,10 +1,8 @@
-import path from 'node:path'
-
 import type { GlobalUserConfig } from '../utils/config.ts'
 import { error } from '../utils/error.ts'
-import { parseGitHubRepo, parseRemoteGitHubRepo } from '../utils/github.ts'
-import { runCloneCommand } from './clone.ts'
-import { runForkCommand } from './fork.ts'
+import { parseGitHubRepo, resolveCloneRepo } from '../utils/github.ts'
+import { cloneRepo } from './clone.ts'
+import { forkRepo } from './fork.ts'
 import type { ForkOptions } from './fork.ts'
 
 const mainCommands = ['clone', 'fork'] as const
@@ -12,9 +10,8 @@ export type CompositionMainCommand = (typeof mainCommands)[number]
 
 export type CompositionOptions = ForkOptions
 
-interface CompositionTarget {
+export interface CompositionTarget {
   path: string
-  spec: string
 }
 
 export async function runCompositionMainCommand(
@@ -23,25 +20,15 @@ export async function runCompositionMainCommand(
   config: GlobalUserConfig,
   options: CompositionOptions
 ): Promise<CompositionTarget> {
-  // Only `clone` fetches a remote repository, so only it may omit the owner.
-  const parsedRepo =
-    mainCommand === 'clone' ? await parseRemoteGitHubRepo(repo) : parseGitHubRepo(repo)
-  const spec = `${parsedRepo.owner}/${parsedRepo.name}`
-
   if (mainCommand === 'clone') {
     if (options.org || options.name) {
       error('`mo composition clone` does not support fork options.')
     }
-    await runCloneCommand(spec, config)
-  } else {
-    await runForkCommand(spec, config, options)
+    const parsed = await resolveCloneRepo(repo)
+    return { path: await cloneRepo(parsed, config) }
   }
 
-  // Forks keep the source owner/name locally, so both main commands resolve to the same path.
-  return {
-    path: path.join(config.root, parsedRepo.owner, parsedRepo.name),
-    spec
-  }
+  return { path: await forkRepo(parseGitHubRepo(repo), config, options) }
 }
 
 export function parseCompositionMainCommand(command: string): CompositionMainCommand {
