@@ -1,4 +1,5 @@
 import { error } from './error.ts'
+import { getGhConfigUser } from './identity.ts'
 
 export interface GitHubRepo {
   owner: string
@@ -9,10 +10,37 @@ export function parseGitHubRepo(input: string): GitHubRepo {
   const repo = resolveGitHubRepo(input)
 
   if (!repo) {
-    error('Invalid repository format. Use <owner>/<repo> or a GitHub repository URL.')
+    invalidRepoFormat()
   }
 
   return repo
+}
+
+/**
+ * Resolves a repository that has to be fetched from GitHub.
+ *
+ * Unlike `parseGitHubRepo`, a bare repository name is accepted and its owner comes from the
+ * saved `gh` login, so `mo clone vite` means `<me>/vite`.
+ */
+export async function parseRemoteGitHubRepo(input: string): Promise<GitHubRepo> {
+  const repo = resolveGitHubRepo(input)
+  if (repo) {
+    return repo
+  }
+
+  const name = parseBareRepoName(input)
+  if (!name) {
+    invalidRepoFormat()
+  }
+
+  const owner = await getGhConfigUser()
+  if (!owner || !isValidOwner(owner)) {
+    error(
+      `Could not determine the owner of "${name}". Run \`gh auth login\`, or pass <owner>/${name}.`
+    )
+  }
+
+  return { owner, name }
 }
 
 export function parseGitHubRepoInput(input: string): GitHubRepo | null {
@@ -93,6 +121,22 @@ function normalizeGitHubUrl(input: string): string {
   }
 
   return input
+}
+
+// A bare name is a repository under the current user, so it cannot carry an owner.
+function parseBareRepoName(input: string): string | null {
+  const trimmed = input.trim()
+  if (trimmed === '' || trimmed.includes('/')) {
+    return null
+  }
+
+  const token = trimmed.replace(trailingPunctuation, '').replace(/#\d+$/, '')
+  const name = token.endsWith('.git') ? token.slice(0, -4) : token
+  return isValidRepoName(name) ? name : null
+}
+
+function invalidRepoFormat(): never {
+  error('Invalid repository format. Use <owner>/<repo> or a GitHub repository URL.')
 }
 
 function parseGitHubSpec(input: string): GitHubRepo | null {
