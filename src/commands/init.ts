@@ -7,6 +7,7 @@ import type { GlobalUserConfig } from '../utils/config.ts'
 import { error } from '../utils/error.ts'
 import { icons, startSpinner, stopSpinner, success, toTildePath } from '../utils/format.ts'
 import { pathExists } from '../utils/fs.ts'
+import { requireGhApiUser } from '../utils/identity.ts'
 import { promptConfirm } from '../utils/prompt.ts'
 
 export interface InitOptions {
@@ -38,7 +39,7 @@ export async function runInitCommand(
   }
 
   // Get authenticated GitHub user
-  const ghUser = await getGhAuthUser()
+  const ghUser = await requireGhApiUser()
 
   // Determine if this is an org repo
   const isOrg = repoInfo.owner !== ghUser
@@ -127,14 +128,6 @@ async function checkRemoteExists(dir: string, remoteName: string): Promise<boole
     .split('\n')
     .map(s => s.trim())
     .includes(remoteName)
-}
-
-async function getGhAuthUser(): Promise<string> {
-  const result = await x('gh', ['api', 'user', '--jq', '.login'], { throwOnError: false })
-  if (result.exitCode !== 0) {
-    error('Failed to get GitHub authenticated user. Run `gh auth login` first.')
-  }
-  return result.stdout.trim()
 }
 
 async function resolveVisibility(options: InitOptions): Promise<boolean> {

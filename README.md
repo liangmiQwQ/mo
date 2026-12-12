@@ -45,20 +45,22 @@ mo setup
 
 ## Commands
 
-| Command                               | Alias   | Description                                 |
-| ------------------------------------- | ------- | ------------------------------------------- |
-| `mo setup`                            |         | Initialize config and shell integration     |
-| `mo clone <repo>`                     | `mo c`  | Clone `<owner>/<repo>` or a GitHub repo URL |
-| `mo composition <main> <subs> <repo>` |         | Run `clone`/`fork`, then `cd`/`edit`/`open` |
-| `mo fork [repo]`                      | `mo f`  | Fork `<owner>/<repo>`, a GitHub URL, or cwd |
-| `mo list`                             | `mo ls` | List all managed repos                      |
-| `mo cd [target]`                      |         | Jump to root, owner, repo, or GitHub URL    |
-| `mo edit [target]`                    | `mo e`  | Open a directory in your editor             |
-| `mo open [target]`                    | `mo o`  | Open a root, owner, or repo on GitHub       |
+| Command                               | Alias   | Description                                      |
+| ------------------------------------- | ------- | ------------------------------------------------ |
+| `mo setup`                            |         | Initialize config and shell integration          |
+| `mo clone <repo>`                     | `mo c`  | Clone `<owner>/<repo>`, a repo you own, or a URL |
+| `mo composition <main> <subs> <repo>` |         | Run `clone`/`fork`, then `cd`/`edit`/`open`      |
+| `mo fork [repo]`                      | `mo f`  | Fork `<owner>/<repo>`, a GitHub URL, or cwd      |
+| `mo list`                             | `mo ls` | List all managed repos                           |
+| `mo cd [target]`                      |         | Jump to root, owner, repo, or GitHub URL         |
+| `mo edit [target]`                    | `mo e`  | Open a directory in your editor                  |
+| `mo open [target]`                    | `mo o`  | Open a root, owner, or repo on GitHub            |
 
 `mo cd`, `mo edit`, and `mo open` share the same target resolution and open an interactive selector when called without arguments. When a target is provided, it can be `.`, a search query, `<owner>/<repo>`, or a GitHub repository URL for an existing local repo. `.` means the managed project containing the current directory, even from a nested directory. `mo fork .` forks that current project in place, like `mo fork` with no argument. Commands that require a remote repository, including `mo clone` and `mo composition`, do not accept `.`. `mo open` opens the resolved GitHub destination in the system default browser.
 
 Repository arguments do not need to be clean. Pull request and file links, SSH remotes, URLs without `https://`, and copied text containing a GitHub URL or `<owner>/<repo>` all resolve to the repository. For `mo cd`, `mo edit`, and `mo open`, free text is only read after the local search finds nothing.
+
+`mo clone` also takes a bare repository name for a repository of your own, so `mo c core` clones to `<root>/<me>/core`.
 
 > [!TIP]
 > If you are using `mo` with VS Code based editors, you can add this line to your editor config to prevent `mo edit` popping up a new separated window.

@@ -70,11 +70,30 @@ Owner and repo names are validated with GitHub's rules: the owner is alphanumeri
 
 `.` is not a spec. Commands that accept `.` handle it before calling the resolver.
 
+## Owner Omission
+
+A bare repository name is a repository under your own account:
+
+```bash
+core
+core#123
+```
+
+It carries no owner, so the owner comes from `gh config get user --host github.com`. That reads the login saved by `gh auth login` from `~/.config/gh/hosts.yml`, so it needs no network and cannot fail while offline.
+
+The rule is kept out of the forms in [Accepted Forms](#accepted-forms):
+
+- It applies only to commands that need a remote repository: `clone`, and `composition` with the `clone` main command. `fork` resolves the upstream repository, which is normally someone else's, so it still requires an explicit owner.
+- It never applies to `cd`, `edit`, and `open`. Those answer a bare name from the local directories, and a bare name resolving to one fixed owner before that search would break `mo cd vue/co`.
+- Only a bare name reads the saved login. An input that already carries an owner or a URL never does, so `mo clone vuejs/core` keeps working without `gh` installed.
+
+When no login is saved, the command fails and points at `gh auth login` or a full `<owner>/<repo>` spec. A saved login that is not a valid owner name is rejected the same way, so it can never reach the filesystem.
+
 ## Command Behavior
 
 ### `clone`, `fork`, `composition`
 
-These commands use the resolved spec as the source repository. A bare name such as `vite` has no owner, so `mo clone vite` fails even if the user is signed in to GitHub. Standalone `mo fork` and `mo fork .` handle the [current managed repository](./fork.md) separately.
+These commands use the resolved spec as the source repository. A bare name such as `vite` has no owner: `clone` and `composition` with the `clone` main command read it from the saved `gh` login, while `fork` still fails with the error below. Standalone `mo fork` and `mo fork .` handle the [current managed repository](./fork.md) separately.
 
 If no spec is found, the command fails with the current error:
 

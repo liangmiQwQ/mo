@@ -8,10 +8,10 @@ import type { GlobalUserConfig } from '../utils/config.ts'
 import { error as printError } from '../utils/error.ts'
 import { success, startSpinner, stopSpinner, toTildePath } from '../utils/format.ts'
 import { pathExists } from '../utils/fs.ts'
-import { parseGitHubRepo } from '../utils/github.ts'
+import { parseRemoteGitHubRepo } from '../utils/github.ts'
 
 export async function runCloneCommand(repo: string, config: GlobalUserConfig): Promise<void> {
-  const parsedRepo = parseGitHubRepo(repo)
+  const parsedRepo = await parseRemoteGitHubRepo(repo)
   const ownerDir = path.join(config.root, parsedRepo.owner)
   const targetDir = path.join(ownerDir, parsedRepo.name)
   const ownerExisted = await pathExists(ownerDir)
