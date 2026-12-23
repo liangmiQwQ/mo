@@ -49,6 +49,15 @@ export async function forkRepo(
   config: GlobalUserConfig,
   options: ForkOptions
 ): Promise<string> {
+  const ownerDir = path.join(config.root, parsed.owner)
+  const targetDir = path.join(ownerDir, parsed.name)
+
+  if (await pathExists(targetDir)) {
+    error(`Repository already exists at ${pc.cyan(toTildePath(targetDir))}`)
+  }
+
+  await ensureSourceRepoExists(parsed)
+
   // Q1: Would you like to fork to an organization? (skip if --org provided)
   const forkOrg = await resolveForkOrg(options.org)
 
@@ -77,13 +86,7 @@ export async function forkRepo(
     error(`Cannot fork ${parsed.owner}/${parsed.name} to itself.`)
   }
 
-  const ownerDir = path.join(config.root, parsed.owner)
-  const targetDir = path.join(ownerDir, parsed.name)
   const ownerExisted = await pathExists(ownerDir)
-
-  if (await pathExists(targetDir)) {
-    error(`Repository already exists at ${pc.cyan(toTildePath(targetDir))}`)
-  }
 
   if (!ownerExisted) {
     await mkdir(ownerDir, { recursive: true })
@@ -142,7 +145,7 @@ export async function forkRepo(
   }
 
   const effectiveOrg = forkOrg ?? (await requireGhApiUser())
-  await configureRemotes(targetDir, parsed.owner, parsed.name, effectiveOrg, forkName)
+  await configureRemotes(targetDir, effectiveOrg, forkName)
   stopSpinner(spinner)
 
   printRemotes(parsed.owner, parsed.name, effectiveOrg, forkName)
@@ -166,6 +169,8 @@ async function runForkInPlace(config: GlobalUserConfig, options: ForkOptions): P
   if (!originUrl) {
     error('No "origin" remote found in current repository.')
   }
+
+  await ensureSourceRepoExists(detected)
 
   // Q1: Would you like to fork to an organization? (skip if --org provided)
   const forkOrg = await resolveForkOrg(options.org)
@@ -203,7 +208,7 @@ async function runForkInPlace(config: GlobalUserConfig, options: ForkOptions): P
   }
 
   const effectiveOrg = forkOrg ?? (await requireGhApiUser())
-  await configureRemotes(cwd, detected.owner, detected.name, effectiveOrg, forkName)
+  await configureRemotes(cwd, effectiveOrg, forkName)
   stopSpinner(spinner)
   printRemotes(detected.owner, detected.name, effectiveOrg, forkName)
 }
@@ -256,6 +261,34 @@ async function resolveForkOrg(orgOption: string | undefined): Promise<string | u
   return trimmed
 }
 
+async function ensureSourceRepoExists(repo: GitHubRepo): Promise<void> {
+  const fullName = `${repo.owner}/${repo.name}`
+  const spinner = startSpinner(`Checking ${pc.bold(fullName)}...`)
+
+  let result
+  try {
+    result = await x('gh', ['repo', 'view', fullName, '--json', 'nameWithOwner'], {
+      throwOnError: false
+    })
+  } catch (error_) {
+    stopSpinner(spinner)
+    error(`Could not check ${fullName}: ${String(error_)}`)
+  }
+
+  stopSpinner(spinner)
+  if (result.exitCode === 0) {
+    return
+  }
+
+  const details = result.stderr.trim()
+  if (/Could not resolve to a Repository|Not Found/i.test(details)) {
+    error(`Repository ${pc.bold(fullName)} was not found or is not accessible.`)
+  }
+
+  const message = details === '' ? `gh exited with code ${result.exitCode}` : details
+  error(`Could not check ${fullName}: ${message}`)
+}
+
 function buildGhForkArgs(
   originalOwner: string,
   originalName: string,
@@ -272,13 +305,7 @@ function buildGhForkArgs(
   return args
 }
 
-async function configureRemotes(
-  dir: string,
-  originalOwner: string,
-  originalName: string,
-  forkOrg: string,
-  forkName: string
-): Promise<void> {
+async function configureRemotes(dir: string, forkOrg: string, forkName: string): Promise<void> {
   const run = (cmd: string, args: string[]) =>
     x(cmd, args, { throwOnError: false, nodeOptions: { cwd: dir } })
 
