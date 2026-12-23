@@ -18,6 +18,8 @@ const vuePlugins = [vue()] as unknown as PackUserConfig['plugins']
 
 export default await liangmi({
   pack: {
+    // Keep the hand-written bin wrappers instead of the shebang-detected entry.
+    exports: { bin: false },
     plugins: vuePlugins,
     entry: {
       mo: 'src/mo.ts',
