@@ -1,6 +1,5 @@
 packages:
-  - .
-  - dist-moi
+  - packages/*
 minimumReleaseAgeExclude:
   - free-shellrc@0.3.0
   - '@voidzero-dev/vite-plus-core@1.0.0'
@@ -15,6 +14,10 @@ minimumReleaseAgeExclude:
   - vite-plus@1.0.0
   - '@liangmi/vp-config@1.0.0 || 1.2.0'
 catalog:
+  free-shellrc: ^0.3.0
+  jsonc-parser: ^3.3.1
+  picocolors: ^1.1.1
+  prompts: ^2.4.2
   vite: npm:@voidzero-dev/vite-plus-core@8.4.5000
   vite-plus: 1.12.0
 overrides:

@@ -1,0 +1,38 @@
+{
+  "name": "@liangmi/moi",
+  "version": "2.2.0",
+  "description": "Alias package for @liangmi/mo using moi CLI names",
+  "homepage": "https://github.com/liangmiQwQ/mo#readme",
+  "bugs": {
+    "url": "https://github.com/liangmiQwQ/mo/issues"
+  },
+  "license": "MIT",
+  "author": "Liang Mi <hi@liangmi.dev>",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/liangmiQwQ/mo.git",
+    "directory": "packages/moi"
+  },
+  "bin": {
+    "moi": "./bin/moi.mjs",
+    "moi-get-root": "./bin/moi-get-root.mjs",
+    "moi-inner": "./bin/moi-inner.mjs"
+  },
+  "files": [
+    "dist",
+    "bin",
+    "config_schema.json"
+  ],
+  "type": "module",
+  "exports": {
+    "./package.json": "./package.json"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "dependencies": {
+    "free-shellrc": "catalog:",
+    "jsonc-parser": "catalog:",
+    "prompts": "catalog:"
+  }
+}

@@ -1,39 +1,12 @@
 import { access, chmod, mkdir, writeFile } from 'node:fs/promises'
-import { homedir } from 'node:os'
 import { basename, resolve } from 'node:path'
-import { fileURLToPath } from 'node:url'
 
 import pc from 'picocolors'
 
-const managedMarker = 'mo-dev-wrapper:managed'
-const binDir = resolve(homedir(), '.local/bin')
-const repoRoot = resolve(fileURLToPath(new URL('..', import.meta.url)))
+import { binDir, getWrappers, managedMarker, repoRoot } from './wrappers.ts'
+
 const vpBin = resolve(repoRoot, 'node_modules/.bin/vp')
-const entryGroups = {
-  mo: [
-    { name: 'mo', bin: resolve(repoRoot, 'bin/mo.mjs') },
-    { name: 'mo-get-root', bin: resolve(repoRoot, 'bin/mo-get-root.mjs') },
-    { name: 'mo-inner', bin: resolve(repoRoot, 'bin/mo-inner.mjs') }
-  ],
-  moi: [
-    { name: 'moi', bin: resolve(repoRoot, 'dist-moi/bin/moi.mjs') },
-    { name: 'moi-get-root', bin: resolve(repoRoot, 'dist-moi/bin/moi-get-root.mjs') },
-    { name: 'moi-inner', bin: resolve(repoRoot, 'dist-moi/bin/moi-inner.mjs') }
-  ]
-} as const
-const groupName = parseGroupName()
-const entries = entryGroups[groupName]
-
-function parseGroupName(): keyof typeof entryGroups {
-  const input = process.argv.at(2)
-  if (input === 'mo' || input === 'moi') {
-    return input
-  }
-
-  console.error(pc.red('Usage: node scripts/install.ts <mo|moi>'))
-  return process.exit(1)
-}
-
+const entries = getWrappers('install')
 const entryNames = entries.map(item => item.name)
 
 function shellQuote(input: string): string {

@@ -1,6 +1,8 @@
 node_modules
 dist
-dist-moi
+/packages/mo/README.md
+/packages/mo/skills/
+/packages/*/config_schema.json
 *.log
 .DS_Store
 tests/fixtures/.temp

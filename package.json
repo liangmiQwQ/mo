@@ -1,6 +1,7 @@
 {
-  "name": "@liangmi/mo",
+  "name": "mo-monorepo",
   "version": "2.2.0",
+  "private": true,
   "description": "Manage your open source projects",
   "homepage": "https://github.com/liangmiQwQ/mo#readme",
   "bugs": {
@@ -12,24 +13,7 @@
     "type": "git",
     "url": "git+https://github.com/liangmiQwQ/mo.git"
   },
-  "bin": {
-    "mo": "./bin/mo.mjs",
-    "mo-get-root": "./bin/mo-get-root.mjs",
-    "mo-inner": "./bin/mo-inner.mjs"
-  },
-  "files": [
-    "dist",
-    "bin",
-    "config_schema.json",
-    "skills"
-  ],
   "type": "module",
-  "exports": {
-    "./package.json": "./package.json"
-  },
-  "publishConfig": {
-    "access": "public"
-  },
   "scripts": {
     "build": "vp run cpack",
     "check": "vp run ccheck",
@@ -38,39 +22,19 @@
     "dev:moiuni": "node scripts/uninstall.ts moi",
     "dev:mouni": "node scripts/uninstall.ts mo",
     "prepare": "vp config",
-    "prepublishOnly": "vp run build",
-    "preview": "node bin/cli.mjs",
-    "release": "bumpp",
+    "preview": "node packages/mo/bin/mo.mjs",
+    "release": "bumpp -r",
     "test": "vp run ctest run"
-  },
-  "dependencies": {
-    "free-shellrc": "^0.3.0",
-    "jsonc-parser": "^3.3.1",
-    "prompts": "^2.4.2"
   },
   "devDependencies": {
     "@liangmi/vp-config": "1.2.0",
     "@types/node": "^26.6.12",
-    "@types/prompts": "^2.4.9",
-    "@types/which": "^3.0.5",
     "@typescript/native-preview": "7.0.0-dev.20260707.2",
-    "@vitejs/plugin-vue": "^6.1.2",
-    "@vue-tui/runtime": "^0.3.0",
     "bumpp": "^12.3.0",
-    "cac": "^7.1.1",
-    "picocolors": "^1.1.1",
-    "tinyexec": "^1.6.0",
+    "picocolors": "catalog:",
     "typescript": "^7.1.2",
-    "untildify": "^6.0.0",
     "vite": "catalog:",
-    "vite-plus": "catalog:",
-    "vue": "^3.5.48",
-    "which": "^7.0.0"
+    "vite-plus": "catalog:"
   },
-  "packageManager": "pnpm@11.29.1",
-  "inlinedDependencies": {
-    "cac": "7.1.1",
-    "picocolors": "1.1.1",
-    "untildify": "6.0.0"
-  }
+  "packageManager": "pnpm@11.29.1"
 }

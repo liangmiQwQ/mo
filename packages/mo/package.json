@@ -1,0 +1,54 @@
+{
+  "name": "@liangmi/mo",
+  "version": "2.2.0",
+  "description": "Manage your open source projects",
+  "homepage": "https://github.com/liangmiQwQ/mo#readme",
+  "bugs": {
+    "url": "https://github.com/liangmiQwQ/mo/issues"
+  },
+  "license": "MIT",
+  "author": "Liang Mi <hi@liangmi.dev>",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/liangmiQwQ/mo.git",
+    "directory": "packages/mo"
+  },
+  "bin": {
+    "mo": "./bin/mo.mjs",
+    "mo-get-root": "./bin/mo-get-root.mjs",
+    "mo-inner": "./bin/mo-inner.mjs"
+  },
+  "files": [
+    "dist",
+    "bin",
+    "config_schema.json",
+    "skills"
+  ],
+  "type": "module",
+  "exports": {
+    "./package.json": "./package.json"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "vp run cpack"
+  },
+  "dependencies": {
+    "free-shellrc": "catalog:",
+    "jsonc-parser": "catalog:",
+    "prompts": "catalog:"
+  },
+  "devDependencies": {
+    "@types/prompts": "^2.4.9",
+    "@types/which": "^3.0.5",
+    "@vitejs/plugin-vue": "^6.1.2",
+    "@vue-tui/runtime": "^0.3.0",
+    "cac": "^7.1.1",
+    "picocolors": "catalog:",
+    "tinyexec": "^1.6.0",
+    "untildify": "^6.0.0",
+    "vue": "^3.5.48",
+    "which": "^7.0.0"
+  }
+}

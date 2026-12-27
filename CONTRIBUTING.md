@@ -8,45 +8,41 @@ Thanks for contributing to `mo`.
 - [`vp`](https://github.com/voidzero-dev/vite-plus) installed
 - `git` and `gh` available in your shell
 
-## Setup
+## Build the workspace
 
-1. Install dependencies:
+Run these commands from the repository root.
 
 ```bash
 vp install
+vp run build
 ```
 
-2. Install development global wrappers:
+The root package is private. Edit the CLI in `packages/mo/src`. Vite+ builds it once and copies the bundle to `packages/moi/dist`. Each package owns its own `package.json` and `bin/` wrappers.
 
-```bash
-vp run dev:i
-```
+Edit the shared schema, skills, and main README at the repository root. The build copies them into the packages that ship them.
 
-This creates:
+## Development wrappers
 
-- `~/.local/bin/mo`
-- `~/.local/bin/mo-inner`
+Choose a command name that is free in `~/.local/bin`. Each installer writes three wrappers there.
 
-Both wrappers run local source files through `tsx`.
+| Package        | Install          | Uninstall           |
+| -------------- | ---------------- | ------------------- |
+| `@liangmi/mo`  | `vp run dev:mo`  | `vp run dev:mouni`  |
+| `@liangmi/moi` | `vp run dev:moi` | `vp run dev:moiuni` |
 
-## Verify Commands
+The wrappers rebuild the CLI before each invocation and work only inside this repository. To check the `mo` wrappers, run the following commands. Substitute `moi` for `mo` if you installed the alias.
 
 ```bash
 mo --help
-mo-inner --help
+mo-inner shell bash
+mo-get-root
 ```
 
-## Uninstall Development Wrappers
-
-```bash
-vp run dev:uni
-```
-
-`dev:uni` only removes wrappers managed by `dev:i`.
+The uninstall commands remove only wrappers marked as managed by this repository.
 
 ## Quality Check
 
-Run this before opening a PR:
+Run the following check before opening a PR.
 
 ```bash
 vp check

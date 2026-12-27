@@ -1,9 +1,7 @@
 # RFC: `@liangmi/moi` package
 
-There are some cli tools like [Mole CLI](https://github.com/tw93/Mole.git), which are already using `mo` as their cli entry, makes `@liangmi/mo` conflict with them.
+Tools such as [Mole](https://github.com/tw93/Mole) already use the `mo` command. To avoid a name conflict, install `@liangmi/moi` for the same CLI under the names `moi`, `moi-inner`, and `moi-get-root`.
 
-In order to resolve this problem, we provide an alias package called `@liangmi/moi`, it uses `moi` as main cli entry. As well as `moi-inner`, `moi-get-root`.
+Both packages are workspace members. `packages/mo` contains the CLI source. `packages/moi` has its own README, package manifest, and executable wrappers. The CLI derives the command name from the wrapper that launched it.
 
-We can modify runtime code, and use bundle-time env vars to implement it. `@liangmi/moi` should have its own README.md that reference to `@liangmi/mo` package and why this package is existing. The `package.json` and other metadata should be generated at buildtime.
-
-We should keep `@liangmi/moi` is just an alias package, it should have the same version as `@liangmi/mo` controlled by CI.
+The root build bundles the CLI once and copies the output into both packages. Each installation has its own package identity for shell integration. The release command updates both versions together, and CI publishes both packages from the same tag. The workspace root stays private.
