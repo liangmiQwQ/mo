@@ -1,4 +1,3 @@
-#!/usr/bin/env node
 import { getDefaultConfigPath, resolveRootPath } from './utils/root.ts'
 
 const configPath = getDefaultConfigPath()
