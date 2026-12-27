@@ -6,6 +6,18 @@ settings:
 
 catalogs:
   default:
+    free-shellrc:
+      specifier: ^0.3.0
+      version: 0.3.0
+    jsonc-parser:
+      specifier: ^3.3.1
+      version: 3.3.1
+    picocolors:
+      specifier: ^1.1.1
+      version: 1.1.1
+    prompts:
+      specifier: ^2.4.2
+      version: 2.4.2
     vite:
       specifier: npm:@voidzero-dev/vite-plus-core@8.4.5000
       version: 8.4.5000
@@ -19,16 +31,6 @@ overrides:
 importers:
 
   .:
-    dependencies:
-      free-shellrc:
-        specifier: ^0.3.0
-        version: 0.3.0
-      jsonc-parser:
-        specifier: ^3.3.1
-        version: 3.3.1
-      prompts:
-        specifier: ^2.4.2
-        version: 2.4.2
     devDependencies:
       '@liangmi/vp-config':
         specifier: 1.2.0
@@ -36,45 +38,61 @@ importers:
       '@types/node':
         specifier: ^26.6.12
         version: 26.6.12
-      '@types/prompts':
-        specifier: ^2.4.9
-        version: 2.4.9
-      '@types/which':
-        specifier: ^3.0.5
-        version: 3.0.5
       '@typescript/native-preview':
         specifier: 7.0.0-dev.20260707.2
         version: 7.0.0-dev.20260707.2
-      '@vitejs/plugin-vue':
-        specifier: ^6.1.2
-        version: 6.1.2(@voidzero-dev/vite-plus-core@8.4.5000(@types/node@26.6.12)(jiti@2.7.0)(typescript@7.1.2)(yaml@2.9.1))(vue@3.5.48(typescript@7.1.2))
-      '@vue-tui/runtime':
-        specifier: ^0.3.0
-        version: 0.3.0(vue@3.5.48(typescript@7.1.2))
       bumpp:
         specifier: ^12.3.0
         version: 12.3.0
-      cac:
-        specifier: ^7.1.1
-        version: 7.1.1
       picocolors:
-        specifier: ^1.1.1
+        specifier: 'catalog:'
         version: 1.1.1
-      tinyexec:
-        specifier: ^1.6.0
-        version: 1.6.0
       typescript:
         specifier: ^7.1.2
         version: 7.1.2
-      untildify:
-        specifier: ^6.0.0
-        version: 6.0.0
       vite:
         specifier: 'catalog:'
         version: '@voidzero-dev/vite-plus-core@8.4.5000(@types/node@26.6.12)(jiti@2.7.0)(typescript@7.1.2)(yaml@2.9.1)'
       vite-plus:
         specifier: 'catalog:'
         version: 1.12.0(@types/node@26.6.12)(@vitest/ui@5.1.2)(jiti@2.7.0)(typescript@7.1.2)(yaml@2.9.1)
+
+  packages/mo:
+    dependencies:
+      free-shellrc:
+        specifier: 'catalog:'
+        version: 0.3.0
+      jsonc-parser:
+        specifier: 'catalog:'
+        version: 3.3.1
+      prompts:
+        specifier: 'catalog:'
+        version: 2.4.2
+    devDependencies:
+      '@types/prompts':
+        specifier: ^2.4.9
+        version: 2.4.9
+      '@types/which':
+        specifier: ^3.0.5
+        version: 3.0.5
+      '@vitejs/plugin-vue':
+        specifier: ^6.1.2
+        version: 6.1.2(@voidzero-dev/vite-plus-core@8.4.5000(@types/node@26.6.12)(jiti@2.7.0)(typescript@7.1.2)(yaml@2.9.1))(vue@3.5.48(typescript@7.1.2))
+      '@vue-tui/runtime':
+        specifier: ^0.3.0
+        version: 0.3.0(vue@3.5.48(typescript@7.1.2))
+      cac:
+        specifier: ^7.1.1
+        version: 7.1.1
+      picocolors:
+        specifier: 'catalog:'
+        version: 1.1.1
+      tinyexec:
+        specifier: ^1.6.0
+        version: 1.6.0
+      untildify:
+        specifier: ^6.0.0
+        version: 6.0.0
       vue:
         specifier: ^3.5.48
         version: 3.5.48(typescript@7.1.2)
@@ -82,16 +100,16 @@ importers:
         specifier: ^7.0.0
         version: 7.0.0
 
-  dist-moi:
+  packages/moi:
     dependencies:
       free-shellrc:
-        specifier: ^0.3.0
+        specifier: 'catalog:'
         version: 0.3.0
       jsonc-parser:
-        specifier: ^3.3.1
+        specifier: 'catalog:'
         version: 3.3.1
       prompts:
-        specifier: ^2.4.2
+        specifier: 'catalog:'
         version: 2.4.2
 
 packages:
