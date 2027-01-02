@@ -36,5 +36,5 @@
     "vite": "catalog:",
     "vite-plus": "catalog:"
   },
-  "packageManager": "pnpm@11.29.1"
+  "packageManager": "pnpm@11.29.2"
 }
